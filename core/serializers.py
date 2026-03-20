@@ -52,7 +52,7 @@ class RegisterSerializer(serializers.ModelSerializer):
 class UtilisateurSerializer(serializers.ModelSerializer):
     class Meta:
         model = Utilisateur
-        fields = ['email', 'nom', 'prenom']
+        fields = ['email', 'nom', 'prenom', 'role']
 
 
 

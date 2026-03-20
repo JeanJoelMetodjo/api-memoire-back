@@ -1,3 +1,4 @@
+import random
 from django.shortcuts import render
 from rest_framework import viewsets, generics, status, filters
 from .models import Categorie, CasPratique, Document, Utilisateur, Discussion, Message, JournalActivite
@@ -123,6 +124,39 @@ class VerifyEmailAPIView(APIView):
 
         return Response({"message": "Email vérifié avec succès."}, status=200)
 
+# ViewSet renvoie otp
+class ResendOTPView(APIView):
+    def post(self, request):
+        email = request.data.get('email')
+        if not email:
+            return Response({"error": "Email requis."}, status=400)
+
+        try:
+            user = Utilisateur.objects.get(email=email)
+        except Utilisateur.DoesNotExist:
+            return Response({"error": "Utilisateur non trouvé."}, status=404)
+
+        if user.is_verified:
+            return Response({"error": "Compte déjà vérifié."}, status=400)
+
+        # Générer un nouveau code OTP
+        otp = str(random.randint(100000, 999999))
+        user.email_otp            = otp
+        user.email_otp_created_at = timezone.now()
+        user.save()
+
+        # Envoyer le nouveau code par email
+        send_mail(
+            subject="Votre nouveau code de vérification PENALINK",
+            message=f"Votre nouveau code de vérification est : {otp}\nCe code est valable 30 minutes.",
+            from_email=None,
+            recipient_list=[user.email],
+        )
+
+        return Response({"message": "Nouveau code envoyé."}, status=200)
+
+
+
 # ViewSet pour gérer les utilisateurs connecté.
 class MeAPIView(APIView):
     permission_classes = [IsAuthenticated, IsEmailVerified]
@@ -132,7 +166,7 @@ class MeAPIView(APIView):
         return Response(serializer.data)
 
 # ViewSet pour gérer le mot de passe oublier
-class PasswordResetView(APIView):
+# class PasswordResetView(APIView):
     def post(self, request):
         email = request.data.get('email')
         if not email:
@@ -147,7 +181,34 @@ class PasswordResetView(APIView):
         uid = urlsafe_base64_encode(force_bytes(user.pk))
         current_site = get_current_site(request).domain
 
-        reset_link = f"http://{current_site}/reset-password-confirm/{uid}/{token}/"
+        reset_link = f"http://{current_site}/reset-password/{uid}/{token}/"
+
+        send_mail(
+            subject="Réinitialisation de votre mot de passe",
+            message=f"Cliquez ici pour réinitialiser votre mot de passe : {reset_link}",
+            from_email=None,
+            recipient_list=[user.email],
+        )
+
+        return Response({"message": "Email de réinitialisation envoyé."}, status=status.HTTP_200_OK)
+from django.conf import settings
+
+class PasswordResetView(APIView):
+    def post(self, request):
+        email = request.data.get('email')
+        if not email:
+            return Response({"error": "Email requis"}, status=status.HTTP_400_BAD_REQUEST)
+        
+        try:
+            user = Utilisateur.objects.get(email=email)
+        except Utilisateur.DoesNotExist:
+            return Response({"error": "Aucun utilisateur avec cet email."}, status=status.HTTP_404_NOT_FOUND)
+
+        token    = default_token_generator.make_token(user)
+        uid      = urlsafe_base64_encode(force_bytes(user.pk))
+        frontend = settings.FRONTEND_URL
+
+        reset_link = f"{frontend}/auth/reset-password/{uid}/{token}/"
 
         send_mail(
             subject="Réinitialisation de votre mot de passe",

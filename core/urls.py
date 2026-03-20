@@ -1,6 +1,6 @@
 from django.urls import path, include
 from rest_framework.routers import DefaultRouter
-from .views import CategorieViewSet, CasPratiqueViewSet, DocumentViewSet, RegisterAPIView, MeAPIView, PasswordResetView, PasswordResetConfirmView, DiscussionViewSet, MessageViewSet, JournalActiviteViewSet, VerifyEmailAPIView
+from .views import CategorieViewSet, CasPratiqueViewSet, DocumentViewSet, RegisterAPIView, MeAPIView, PasswordResetView, PasswordResetConfirmView, DiscussionViewSet, MessageViewSet, JournalActiviteViewSet, VerifyEmailAPIView, ResendOTPView
 from rest_framework_simplejwt.views import (
     TokenObtainPairView,
     TokenRefreshView,
@@ -24,4 +24,5 @@ urlpatterns = [
     path('password-reset/', PasswordResetView.as_view(), name='password_reset'),
     path('reset-password-confirm/<uidb64>/<token>/', PasswordResetConfirmView.as_view(), name='password_reset_confirm'),
     path('verify-email/', VerifyEmailAPIView.as_view(), name='verify-email'),
-]
+    path('resend-otp/', ResendOTPView.as_view(), name='resend-otp'),
+    ]
