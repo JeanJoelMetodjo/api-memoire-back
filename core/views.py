@@ -304,6 +304,31 @@ class MessageViewSet(viewsets.ModelViewSet):
             role='utilisateur'
         )
 
+# Sauvegarde message assistant
+class AssistantMessageView(APIView):
+    permission_classes = [IsAuthenticated, IsEmailVerified]
+
+    def post(self, request):
+        contenu      = request.data.get('contenu')
+        discussion_id = request.data.get('discussion')
+
+        if not contenu or not discussion_id:
+            return Response({"error": "Contenu et discussion requis."}, status=400)
+
+        try:
+            discussion = Discussion.objects.get(id=discussion_id, utilisateur=request.user)
+        except Discussion.DoesNotExist:
+            return Response({"error": "Discussion introuvable."}, status=404)
+
+        message = Message.objects.create(
+            contenu=contenu,
+            discussion=discussion,
+            utilisateur=None,   
+            role='assistant'    
+        )
+
+        serializer = MessageSerializer(message)
+        return Response(serializer.data, status=201)
 
 
 
