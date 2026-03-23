@@ -4,7 +4,7 @@ from .views import (
     CategorieViewSet, CasPratiqueViewSet, DocumentViewSet,
     RegisterAPIView, MeAPIView, PasswordResetView, PasswordResetConfirmView,
     DiscussionViewSet, MessageViewSet, JournalActiviteViewSet,
-    VerifyEmailAPIView, ResendOTPView, AssistantMessageView
+    VerifyEmailAPIView, ResendOTPView, AssistantMessageView, CustomTokenObtainPairView
 )
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
@@ -20,7 +20,8 @@ urlpatterns = [
     # Routes spécifiques AVANT le router
     path('messages/assistant/',                          AssistantMessageView.as_view(),      name='assistant-message'),
     path('register/',                                    RegisterAPIView.as_view(),            name='register'),
-    path('login/',                                       TokenObtainPairView.as_view(),        name='token_obtain_pair'),
+    path('login/',                                       CustomTokenObtainPairView.as_view(), name='token_obtain_pair'),
+   # path('login/',                                      TokenObtainPairView.as_view(),        name='token_obtain_pair'),
     path('refresh/',                                     TokenRefreshView.as_view(),           name='token_refresh'),
     path('me/',                                          MeAPIView.as_view(),                  name='me'),
     path('password-reset/',                              PasswordResetView.as_view(),          name='password_reset'),

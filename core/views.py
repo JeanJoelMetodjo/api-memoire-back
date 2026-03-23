@@ -8,6 +8,10 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework.decorators import action
 
+from rest_framework_simplejwt.views import TokenObtainPairView
+from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
+from rest_framework import serializers
+
 from django.http import FileResponse, Http404
 from django.contrib.auth.tokens import default_token_generator
 from django.contrib.sites.shortcuts import get_current_site
@@ -341,3 +345,17 @@ class JournalActiviteViewSet(viewsets.ModelViewSet):
     filterset_fields = ['ip', 'chemin', 'utilisateur']       
 
 
+class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
+    def validate(self, attrs):
+        data = super().validate(attrs)
+        
+        # Vérifier si le compte est vérifié
+        if not self.user.is_verified:
+            raise serializers.ValidationError(
+                {"detail": "Votre compte n'est pas vérifié. Vérifiez votre email."}
+            )
+        
+        return data
+
+class CustomTokenObtainPairView(TokenObtainPairView):
+    serializer_class = CustomTokenObtainPairSerializer
