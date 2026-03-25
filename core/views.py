@@ -97,20 +97,31 @@ class RegisterAPIView(generics.CreateAPIView):
         #     recipient_list=[user.email],
         # )
         # Envoyer l'email en arrière-plan pour ne pas bloquer le worker
+        # def send_email():
+        #     try:
+        #         send_mail(
+        #             subject="Vérification de votre compte",
+        #             message=f"Votre code de vérification est : {otp}",
+        #             from_email=None,
+        #             recipient_list=[user.email],
+        #         )
+        #     except Exception as e:
+        #         print(f"Erreur envoi email: {e}")
+
+        # thread = threading.Thread(target=send_email)
+        # thread.daemon = True
+        # thread.start()
         def send_email():
             try:
                 send_mail(
-                    subject="Vérification de votre compte",
-                    message=f"Votre code de vérification est : {otp}",
+                    subject="Test PENALINK",
+                    message=f"Votre code est : {otp}",
                     from_email=None,
                     recipient_list=[user.email],
                 )
+                print(f"Email envoyé avec succès à {user.email}")
             except Exception as e:
-                print(f"Erreur envoi email: {e}")
-
-        thread = threading.Thread(target=send_email)
-        thread.daemon = True
-        thread.start()
+                print(f"ERREUR EMAIL DÉTAILLÉE: {type(e).__name__}: {e}")
 
 # ViewSet pour vérifier l'email de l'utilisateur.
 
