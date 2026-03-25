@@ -1,4 +1,5 @@
 import random
+import threading
 from django.shortcuts import render
 from rest_framework import viewsets, generics, status, filters
 from .models import Categorie, CasPratique, Document, Utilisateur, Discussion, Message, JournalActivite
