@@ -89,13 +89,27 @@ class RegisterAPIView(generics.CreateAPIView):
         user.email_otp_created_at = timezone.now()
         user.save()
 
-        send_mail(
-            subject="Vérification de votre compte",
-            message=f"Votre code de vérification est : {otp}",
-            from_email=None,
-            recipient_list=[user.email],
-        )
+        # send_mail(
+        #     subject="Vérification de votre compte",
+        #     message=f"Votre code de vérification est : {otp}",
+        #     from_email=None,
+        #     recipient_list=[user.email],
+        # )
+        # Envoyer l'email en arrière-plan pour ne pas bloquer le worker
+        def send_email():
+            try:
+                send_mail(
+                    subject="Vérification de votre compte",
+                    message=f"Votre code de vérification est : {otp}",
+                    from_email=None,
+                    recipient_list=[user.email],
+                )
+            except Exception as e:
+                print(f"Erreur envoi email: {e}")
 
+        thread = threading.Thread(target=send_email)
+        thread.daemon = True
+        thread.start()
 
 # ViewSet pour vérifier l'email de l'utilisateur.
 
