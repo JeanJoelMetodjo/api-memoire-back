@@ -142,4 +142,6 @@ EMAIL_HOST_USER     = os.getenv("EMAIL_HOST_USER")
 EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD")
 DEFAULT_FROM_EMAIL  = f"PENALINK <{os.getenv('EMAIL_HOST_USER')}>"
 
+EMAIL_TIMEOUT = 10  # secondes
+
 FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:3000")
