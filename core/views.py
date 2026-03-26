@@ -50,6 +50,10 @@ def send_email_async(subject, message, recipient_list, from_email=None):
         try:
             print(f"[EMAIL] Tentative envoi à {recipient_list}")
             print(f"[EMAIL] USER = {settings.EMAIL_HOST_USER}")
+            print(f"[EMAIL] HOST = {settings.EMAIL_HOST}")
+            print(f"[EMAIL] PORT = {settings.EMAIL_PORT}")
+            print(f"[EMAIL] PASSWORD défini = {bool(settings.EMAIL_HOST_PASSWORD)}")
+            print(f"[EMAIL] Tentative envoi à {recipient_list}")
             send_mail(
                 subject=subject,
                 message=message,
@@ -61,7 +65,7 @@ def send_email_async(subject, message, recipient_list, from_email=None):
             print(f"[EMAIL] ❌ Erreur : {e}")
 
     print(f"[EMAIL] HOST = {settings.EMAIL_HOST}")
-    
+
     thread = threading.Thread(target=_send)
     thread.daemon = False  # ← changement clé
     thread.start()
