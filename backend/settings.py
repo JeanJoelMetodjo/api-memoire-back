@@ -141,11 +141,7 @@ EMAIL_USE_SSL   = False
 EMAIL_TIMEOUT   = 10
 
 if os.getenv('DATABASE_URL'):  # on est en prod sur Render
-    EMAIL_HOST          = 'smtp-relay.brevo.com'
-    EMAIL_PORT          = 587
-    EMAIL_HOST_USER     = os.getenv('BREVO_SMTP_LOGIN')
-    EMAIL_HOST_PASSWORD = os.getenv('BREVO_SMTP_KEY')
-    DEFAULT_FROM_EMAIL  = f"PENALINK <{os.getenv('BREVO_SMTP_LOGIN')}>"
+    BREVO_API_KEY = os.getenv('BREVO_API_KEY')
 else:  # on est en local
     EMAIL_HOST          = 'smtp.gmail.com'
     EMAIL_PORT          = 587

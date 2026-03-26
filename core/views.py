@@ -1,5 +1,6 @@
 import random
 import threading
+import requests
 from django.shortcuts import render
 from rest_framework import viewsets, generics, status, filters
 from .models import Categorie, CasPratique, Document, Utilisateur, Discussion, Message, JournalActivite
@@ -48,26 +49,26 @@ from django.conf import settings
 def send_email_async(subject, message, recipient_list, from_email=None):
     def _send():
         try:
-            print(f"[EMAIL] Tentative envoi à {recipient_list}")
-            print(f"[EMAIL] USER = {settings.EMAIL_HOST_USER}")
-            print(f"[EMAIL] HOST = {settings.EMAIL_HOST}")
-            print(f"[EMAIL] PORT = {settings.EMAIL_PORT}")
-            print(f"[EMAIL] PASSWORD défini = {bool(settings.EMAIL_HOST_PASSWORD)}")
-            print(f"[EMAIL] Tentative envoi à {recipient_list}")
-            send_mail(
-                subject=subject,
-                message=message,
-                from_email=from_email,
-                recipient_list=recipient_list,
+            response = requests.post(
+                "https://api.brevo.com/v3/smtp/email",
+                headers={
+                    "api-key": settings.BREVO_API_KEY,
+                    "Content-Type": "application/json",
+                },
+                json={
+                    "sender": {"name": "PENALINK", "email": "penalink.jjm@gmail.com"},
+                    "to": [{"email": r} for r in recipient_list],
+                    "subject": subject,
+                    "textContent": message,
+                },
+                timeout=10,
             )
-            print("[EMAIL] ✅ Succès")
+            print(f"[EMAIL] ✅ Status {response.status_code}")
         except Exception as e:
             print(f"[EMAIL] ❌ Erreur : {e}")
 
-    print(f"[EMAIL] HOST = {settings.EMAIL_HOST}")
-
     thread = threading.Thread(target=_send)
-    thread.daemon = False  # ← changement clé
+    thread.daemon = False
     thread.start()
 
 """
