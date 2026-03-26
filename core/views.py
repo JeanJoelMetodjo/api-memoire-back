@@ -28,23 +28,41 @@ from .utils import generate_otp
 from django.conf import settings
 
 
+# def send_email_async(subject, message, recipient_list, from_email=None):
+#     """Utilitaire pour envoyer un email en arrière-plan via un thread daemon."""
+#     def _send():
+#         try:
+#             send_mail(
+#                 subject=subject,
+#                 message=message,
+#                 from_email=from_email,
+#                 recipient_list=recipient_list,
+#             )
+#         except Exception as e:
+#             print(f"Erreur envoi email: {e}")
+
+#     thread = threading.Thread(target=_send)
+#     thread.daemon = True
+#     thread.start()
+
 def send_email_async(subject, message, recipient_list, from_email=None):
-    """Utilitaire pour envoyer un email en arrière-plan via un thread daemon."""
     def _send():
         try:
+            print(f"[EMAIL] Tentative envoi à {recipient_list}")
+            print(f"[EMAIL] USER = {settings.EMAIL_HOST_USER}")
             send_mail(
                 subject=subject,
                 message=message,
                 from_email=from_email,
                 recipient_list=recipient_list,
             )
+            print("[EMAIL] ✅ Succès")
         except Exception as e:
-            print(f"Erreur envoi email: {e}")
+            print(f"[EMAIL] ❌ Erreur : {e}")
 
     thread = threading.Thread(target=_send)
-    thread.daemon = True
+    thread.daemon = False  # ← changement clé
     thread.start()
-
 
 """
 les ViewSets Permettent de lister, créer, mettre à jour et supprimer les données.
