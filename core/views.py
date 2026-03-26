@@ -60,6 +60,8 @@ def send_email_async(subject, message, recipient_list, from_email=None):
         except Exception as e:
             print(f"[EMAIL] ❌ Erreur : {e}")
 
+    print(f"[EMAIL] HOST = {settings.EMAIL_HOST}")
+    
     thread = threading.Thread(target=_send)
     thread.daemon = False  # ← changement clé
     thread.start()
