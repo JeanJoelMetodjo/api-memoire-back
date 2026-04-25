@@ -8,13 +8,20 @@ load_dotenv()
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-SECRET_KEY = os.getenv('SECRET_KEY', 'django-insecure-(e*7(eii&4ads%0!440*@+icj=%fcmx*@_@wqyv83&lfq$$-o5')
+_secret_key = os.getenv('SECRET_KEY')
+if not _secret_key:
+    if os.getenv('DATABASE_URL'):
+        raise ValueError("La variable d'environnement SECRET_KEY doit être définie en production.")
+    _secret_key = 'django-insecure-(e*7(eii&4ads%0!440*@+icj=%fcmx*@_@wqyv83&lfq$$-o5'
+SECRET_KEY = _secret_key
 
-DEBUG = os.getenv('DEBUG', 'True') == 'True'
 
-ALLOWED_HOSTS = ['*']
+DEBUG = os.getenv('DEBUG', 'False') == 'True'
 
-CORS_ALLOW_ALL_ORIGINS = True
+
+ALLOWED_HOSTS = os.getenv('ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',')
+
+CORS_ALLOW_ALL_ORIGINS = False
 CORS_ALLOWED_ORIGINS = [
     "http://localhost:3000",
     "http://127.0.0.1:3000",
@@ -135,18 +142,13 @@ SIMPLE_JWT = {
 
 # --- Email ---
 
-EMAIL_BACKEND   = 'django.core.mail.backends.smtp.EmailBackend'
-EMAIL_USE_TLS   = True
-EMAIL_USE_SSL   = False
-EMAIL_TIMEOUT   = 10
+BREVO_API_KEY = os.getenv('BREVO_API_KEY')  # None en local si non défini
 
-if os.getenv('DATABASE_URL'):  # on est en prod sur Render
-    BREVO_API_KEY = os.getenv('BREVO_API_KEY')
-else:  # on est en local
-    EMAIL_HOST          = 'smtp.gmail.com'
-    EMAIL_PORT          = 587
-    EMAIL_HOST_USER     = os.getenv('EMAIL_HOST_USER')
-    EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD')
-    DEFAULT_FROM_EMAIL  = f"PENALINK <{os.getenv('EMAIL_HOST_USER')}>"
+if os.getenv('DATABASE_URL'):
+    # Prod (Render) : Brevo API — BREVO_API_KEY doit être dans les env vars
+    EMAIL_BACKEND = 'django.core.mail.backends.dummy.EmailBackend'
+else:
+    # Local : les emails s'affichent dans le terminal (aucune config SMTP requise)
+    EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 
 FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:3000")

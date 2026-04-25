@@ -1,6 +1,5 @@
 from django.db import models
 from django.contrib.auth.models import AbstractBaseUser, BaseUserManager, PermissionsMixin
-from django.utils import timezone
 
 # Les modèles suivants représentent les entités de l_application DroitIA.*
 # Chaque modèle est une table dans la base de données, et les attributs des modèles sont les colonnes de ces tables.
@@ -9,9 +8,11 @@ class UtilisateurManager(BaseUserManager):
     def create_user(self, email, nom, prenom, mot_de_passe=None):
         if not email:
             raise ValueError("L'adresse e-mail doit être fournie")
+        if not mot_de_passe:
+            raise ValueError("Le mot de passe doit être fourni")
         email = self.normalize_email(email)
         user = self.model(email=email, nom=nom, prenom=prenom)
-        user.set_password(mot_de_passe)  # Utiliser set_password pour hacher le mot de passe
+        user.set_password(mot_de_passe)
         user.save(using=self._db)
         return user
 

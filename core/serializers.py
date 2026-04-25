@@ -1,7 +1,13 @@
 from rest_framework import serializers
 from .models import Categorie, CasPratique, Document, Utilisateur, Discussion, Message, JournalActivite
 
-# le serializer est utilisé pour convertir les instances de modèles en formats JSON ou XML, et vice versa.
+ALLOWED_FILE_TYPES = [
+    'application/pdf',
+    'application/msword',
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+]
+MAX_FILE_SIZE_MB = 10
+
 
 class CategorieSerializer(serializers.ModelSerializer):
     class Meta:
@@ -24,36 +30,54 @@ class DocumentSerializer(serializers.ModelSerializer):
 
     def get_url_finale(self, obj):
         return obj.get_url()
-        
-    def validate(self, data):
-        fichier = data.get('fichier')
-        url_externe = data.get('url_externe')
 
-        if not fichier and not url_externe:
+    # Bug 15 — validation taille et type de fichier
+    def validate_fichier(self, value):
+        if value:
+            if value.size > MAX_FILE_SIZE_MB * 1024 * 1024:
+                raise serializers.ValidationError(
+                    f"Le fichier ne doit pas dépasser {MAX_FILE_SIZE_MB} MB."
+                )
+            content_type = getattr(value, 'content_type', '')
+            if content_type and content_type not in ALLOWED_FILE_TYPES:
+                raise serializers.ValidationError(
+                    "Type de fichier non autorisé. Formats acceptés : PDF, DOC, DOCX."
+                )
+        return value
+
+    def validate(self, data):
+        if not data.get('fichier') and not data.get('url_externe'):
             raise serializers.ValidationError("Vous devez fournir soit un fichier, soit une URL externe.")
-            
         return data
 
+
 class RegisterSerializer(serializers.ModelSerializer):
-    mot_de_passe = serializers.CharField(write_only=True)
+    # mot de passe obligatoire avec longueur minimale
+    mot_de_passe = serializers.CharField(write_only=True, min_length=8, required=True)
 
     class Meta:
         model = Utilisateur
         fields = ['email', 'nom', 'prenom', 'mot_de_passe']
 
-    def create(self, validated_date):
+    def validate_mot_de_passe(self, value):
+        if value.isdigit():
+            raise serializers.ValidationError("Le mot de passe ne peut pas être entièrement numérique.")
+        return value
+
+    
+    def create(self, validated_data):
         return Utilisateur.objects.create_user(
-            email=validated_date['email'],
-            nom=validated_date['nom'],
-            prenom=validated_date['prenom'],
-            mot_de_passe=validated_date['mot_de_passe']
+            email=validated_data['email'],
+            nom=validated_data['nom'],
+            prenom=validated_data['prenom'],
+            mot_de_passe=validated_data['mot_de_passe'],
         )
+
 
 class UtilisateurSerializer(serializers.ModelSerializer):
     class Meta:
         model = Utilisateur
         fields = ['email', 'nom', 'prenom', 'role']
-
 
 
 class MessageSerializer(serializers.ModelSerializer):
@@ -63,17 +87,16 @@ class MessageSerializer(serializers.ModelSerializer):
         read_only_fields = ['discussion', 'utilisateur', 'date_envoi', 'role']
 
 
-class DiscussionSerializer(serializers.ModelSerializer):
-    messages = MessageSerializer(many=True, read_only=True)
 
+# Les messages sont accessibles via GET /discussions/{id}/messages/
+class DiscussionSerializer(serializers.ModelSerializer):
     class Meta:
         model = Discussion
-        fields = '__all__'
+        fields = ['id', 'sujet', 'date_debut', 'utilisateur']
         read_only_fields = ['utilisateur', 'date_debut']
 
 
 class JournalActiviteSerializer(serializers.ModelSerializer):
     class Meta:
         model = JournalActivite
-        fields = "__all__"
-        
+        fields = '__all__'
