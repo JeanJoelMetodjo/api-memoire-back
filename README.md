@@ -1,53 +1,74 @@
-# PENALINK
+# PENALINK - Backend API
 
-Projet Django pour la gestion d'une application (API REST) (Nom provisoire : PENALINK).
+Projet réalisé dans le cadre de mon mémoire de fin d'études. C'est une API REST développée avec Django et DRF qui sert de backend à la plateforme PENALINK.
 
-##  Description
-Ce dépôt contient une application Django avec une API basée sur Django REST Framework et des éléments métiers autour des utilisateurs, documents, journaux d'activité, etc.
+## C'est quoi PENALINK ?
 
-##  Prérequis
+PENALINK est une plateforme qui permet aux utilisateurs de consulter des documents et des cas pratiques classés par catégories, de démarrer des discussions avec un assistant, et aux admins de gérer tout le contenu. Il y a aussi un journal d'activité qui enregistre les actions sur la plateforme.
+
+## Stack utilisée
+
 - Python 3.11
-- Virtualenv (recommandé) ou tout autre environnement virtuel Python
+- Django 4.2
+- Django REST Framework
+- JWT pour l'authentification (SimpleJWT)
+- PostgreSQL
+- Gunicorn pour la prod
 
-##  Installation
-1. Créez et activez un environnement virtuel :
+## Installation en local
+
+Cloner le projet et créer un environnement virtuel :
 
 ```bash
+git clone https://github.com/JeanJoelMetodjo/api-memoire-back.git
+cd api-memoire-back
+
 python -m venv env
-# Windows
-env\Scripts\activate
-# macOS / Linux
-source env/bin/activate
-```
+env\Scripts\activate  # Windows
+# source env/bin/activate  # Linux/Mac
 
-2. Installez les dépendances :
-
-```bash
 pip install -r requirements.txt
 ```
 
-##  Configuration
-- Copiez (si nécessaire) et adaptez les paramètres de configuration du projet :
+Créer un fichier `.env` à la racine avec les variables suivantes :
 
+```
+SECRET_KEY=ta_clé_secrète
+DEBUG=True
+DATABASE_URL=postgres://user:password@localhost:5432/penalink
+```
 
-
-- Vérifiez que les variables d'environnement et la base de données sont configurées.
-
-##  Exécution du projet
-Lancer le serveur de développement :
+Appliquer les migrations et lancer le serveur :
 
 ```bash
+python manage.py migrate
 python manage.py runserver
 ```
 
-Accédez ensuite à : http://127.0.0.1:8000
+## Structure du projet
 
+```
+PENALINK/
+├── backend/        # settings, urls, wsgi
+├── core/           # toute la logique métier (models, views, serializers...)
+├── manage.py
+├── requirements.txt
+└── Procfile        # pour le déploiement
+```
 
+## Ce que fait l'API
 
-##  Structure du projet
-- `backend/` : configuration Django (settings, urls, wsgi, asgi)
-- `core/` : application principale (modèles, vues, serializers, permissions, etc.)
+- Inscription / connexion avec vérification par OTP par mail
+- Gestion des utilisateurs (admin et utilisateur classique)
+- CRUD sur les documents et cas pratiques
+- Système de discussions et messages
+- Journal d'activité (IP, route, méthode HTTP, etc.)
+- Documentation auto générée avec drf-yasg accessible sur `/swagger/`
 
-##  Notes
-- Adaptez les paramètres de la base de données dans `backend/settings.py`.
+## Déploiement
 
+Le projet est configuré pour être déployé sur Render. Le fichier `build.sh` s'occupe des migrations et de la collecte des fichiers statiques.
+
+---
+
+*Projet étudiant — mémoire de fin d'études*
