@@ -1,6 +1,6 @@
 # PENALINK - Backend API
 
-Projet réalisé dans le cadre de mon mémoire de fin d'études. C'est une API REST développée avec Django et DRF qui sert de backend à la plateforme PENALINK.
+Projet réalisé dans le cadre de ma montée de compétence en python. C'est une API REST développée avec Django et DRF qui sert de backend à la plateforme PENALINK.
 
 ## C'est quoi PENALINK ?
 
@@ -35,8 +35,7 @@ Créer un fichier `.env` à la racine avec les variables suivantes :
 ```
 SECRET_KEY=ta_clé_secrète
 DEBUG=True
-DATABASE_URL=postgres://user:password@localhost:5432/penalink
-```
+DATABASE_URL=
 
 Appliquer les migrations et lancer le serveur :
 
